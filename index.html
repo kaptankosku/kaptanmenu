@@ -525,6 +525,11 @@ body.hide-favorites .fav-btn{display:none!important}
 .waiter-row-pending{border-color:rgba(224,138,138,.5)}
 body.hide-musicmenu .music-menu-btn{display:none!important}
 body.hide-waiter .waiter-btn{display:none!important}
+body.hide-cart .cart-add,body.hide-cart #cartFloat,body.hide-cart #cartModal,body.hide-cart .recommend-item button{display:none!important}
+body.hide-order #submitOrderBtn,body.hide-order .order-only{display:none!important}
+body.hide-bill #billBtn{display:none!important}
+body.hide-loyalty #loyaltyPanel{display:none!important}
+body.hide-order.hide-bill #tableAccountPanel{display:none!important}
 
 @media(max-width:480px){.grid{gap:8px}.category{min-height:100px;padding:12px}.container{padding-left:12px;padding-right:12px}}
 
@@ -928,6 +933,21 @@ body.hide-waiter .waiter-btn{display:none!important}
 .kitchen-ready{background:#75c98a;color:#101510}.kitchen-start{background:var(--gold);color:#111}
 @media(max-width:420px){.recommend-grid{grid-template-columns:1fr 1fr}.admin-tabs{gap:5px}.admin-tab{padding:8px 10px}}
 
+.quiz-home-btn{display:none}
+.quiz-home-btn.live::after{content:"Canlı";background:#d94f4f;color:#fff;border-radius:999px;padding:2px 8px;font-size:10px}
+#quizScreen{display:none;position:fixed;inset:0;z-index:900;background:var(--bg);color:var(--text);overflow:auto;flex-direction:column;align-items:center;padding:20px}
+.quiz-wrap{width:100%;max-width:420px;margin:auto;text-align:center}
+.quiz-wrap h2{color:var(--gold2);font-family:Georgia,serif}
+.quiz-wrap input{width:100%;box-sizing:border-box;padding:14px;border-radius:12px;border:1px solid var(--line);background:#0e0e0f;color:var(--text);font-size:16px;margin-bottom:8px}
+.quiz-option{display:block;width:100%;margin:10px 0;padding:15px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:15px}
+.quiz-option.picked{border:2px solid var(--gold2);font-weight:700}
+.quiz-option:disabled:not(.picked){opacity:.45}
+.quiz-time{font-size:52px;font-weight:700;color:var(--gold2);font-variant-numeric:tabular-nums}
+.quiz-error{color:#ff9b9b;font-size:12px;min-height:16px;margin:6px 0}
+.quiz-winner{font-size:18px;margin:8px 0}
+.quiz-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}
+.quiz-tag{border-radius:999px;padding:3px 10px;font-size:11px;background:#75c98a;color:#101510;white-space:nowrap}
+.quiz-tag.out{background:#d94f4f;color:#fff}
 </style>
 <!-- OneSignal Web Push: Kaptan Köşkü -->
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
@@ -1001,6 +1021,8 @@ body.hide-waiter .waiter-btn{display:none!important}
 
     <button class="waiter-btn waiter-home-btn" onclick="openWaiterModal()">🛎 Garson Çağır</button>
 
+    <button class="waiter-home-btn quiz-home-btn" id="quizHomeBtn" onclick="openQuiz()">🏆 Etkinlik</button>
+
     <div class="home-stats">
       <div class="home-stat"><b id="statCategories">0</b> Kategori</div>
       <div class="home-stat"><b id="statProducts">0</b> Ürün</div>
@@ -1070,7 +1092,7 @@ body.hide-waiter .waiter-btn{display:none!important}
       <input class="feature-input" id="tableAccountNo" maxlength="10" inputmode="numeric" placeholder="Masa numaranız">
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button class="btn secondary" style="width:auto;flex:1" onclick="viewTableAccount()">Siparişlerimi Gör</button>
-        <button class="btn primary" style="width:auto;flex:1" onclick="requestTableBill()">Hesap İste</button>
+        <button class="btn primary" style="width:auto;flex:1" id="billBtn" onclick="requestTableBill()">Hesap İste</button>
       </div>
       <div id="tableAccountResult" class="feature-muted" style="margin-top:10px"></div>
     </section>
@@ -1144,6 +1166,8 @@ body.hide-waiter .waiter-btn{display:none!important}
       <button class="admin-tab" data-tab="calendar" onclick="switchTab('calendar')">🎵 Takvim</button>
       <button class="admin-tab" data-tab="social" onclick="switchTab('social')">🔗 Sosyal</button>
       <button class="admin-tab" data-tab="announcement" onclick="switchTab('announcement')">📢 Duyuru</button>
+      <button class="admin-tab" data-tab="quiz" onclick="switchTab('quiz');startQuizAdmin()">🏆 Etkinlik</button>
+      <button class="admin-tab" data-tab="features" onclick="switchTab('features')">🔌 Özellikler</button>
       <button class="admin-tab" data-tab="settings" onclick="switchTab('settings')">⚙ Ayarlar</button>
       <button class="admin-tab" data-tab="staff" onclick="switchTab('staff')">👥 Personel</button>
     </div>
@@ -1426,7 +1450,6 @@ body.hide-waiter .waiter-btn{display:none!important}
           <label class="tag-chip active"><input type="checkbox" id="themeShowTags" checked onchange="this.closest('.tag-chip').classList.toggle('active',this.checked);previewTheme()"><span>🌾 Alerjen Etiketleri</span></label>
           <label class="tag-chip active"><input type="checkbox" id="themeShowFavorites" checked onchange="this.closest('.tag-chip').classList.toggle('active',this.checked);previewTheme()"><span>❤ Favori Kalp İkonu</span></label>
           <label class="tag-chip active"><input type="checkbox" id="themeShowMusicMenu" checked onchange="this.closest('.tag-chip').classList.toggle('active',this.checked);previewTheme()"><span>🎶 Müzik Menüsü</span></label>
-          <label class="tag-chip active"><input type="checkbox" id="themeShowWaiter" checked onchange="this.closest('.tag-chip').classList.toggle('active',this.checked);previewTheme()"><span>🛎 Garson Çağır</span></label>
         </div>
       </div>
 
@@ -1570,6 +1593,33 @@ body.hide-waiter .waiter-btn{display:none!important}
         </div><div id="staffList" style="display:grid;gap:8px;margin-top:16px"></div>
       </div>
     </div>
+    <div class="admin-tab-content" id="tab-quiz">
+      <div class="admin-panel"><h3>🏆 Yayın</h3><p class="feature-muted">Yarışma sürerken bu paneli açık ve ekranı uyanık tutun; elemeler bu cihazdan yapılır.</p><div id="quizControls"></div></div>
+      <div class="admin-panel" style="margin-top:14px"><h3>Katılımcılar</h3><div id="quizPlayerList"></div></div>
+      <div class="admin-panel" style="margin-top:14px"><h3>Sorular</h3><div id="quizQuestionList"></div>
+        <div class="form-grid" style="margin-top:14px">
+          <div class="field full"><label>Soru</label><input id="qText" maxlength="200"></div><div class="field"><label>1. şık</label><input id="qOpt0" maxlength="80"></div><div class="field"><label>2. şık</label><input id="qOpt1" maxlength="80"></div><div class="field"><label>3. şık (isteğe bağlı)</label><input id="qOpt2" maxlength="80"></div><div class="field"><label>4. şık (isteğe bağlı)</label><input id="qOpt3" maxlength="80"></div>
+          <div class="field"><label>Doğru cevap</label><select id="qCorrect"><option value="0">1. şık</option><option value="1">2. şık</option><option value="2">3. şık</option><option value="3">4. şık</option></select></div>
+          <div class="field"><label>Süre (saniye)</label><input id="qDuration" type="number" min="5" max="600" value="30"></div>
+        </div>
+        <div class="admin-actions"><button class="btn primary" id="quizAddBtn" onclick="quizAddQuestion()">+ Soru ekle</button></div>
+      </div>
+    </div>
+    <div class="admin-tab-content" id="tab-features">
+      <div class="admin-panel">
+        <h3>🔌 Müşteri özellikleri</h3>
+        <p style="color:var(--muted);font-size:12px;margin:0 0 10px;">İşaretli olanlar müşterilere açıktır. Sepete ekleme kapalıyken sipariş de verilemez.</p>
+        <div class="tag-chip-group">
+          <label class="tag-chip active"><input type="checkbox" id="feature_cart" checked onchange="this.closest('.tag-chip').classList.toggle('active',this.checked)"><span>🧺 Sepete ekleme</span></label>
+          <label class="tag-chip active"><input type="checkbox" id="feature_order" checked onchange="this.closest('.tag-chip').classList.toggle('active',this.checked)"><span>✅ Sipariş verme</span></label>
+          <label class="tag-chip active"><input type="checkbox" id="feature_waiter" checked onchange="this.closest('.tag-chip').classList.toggle('active',this.checked)"><span>🛎 Garson çağırma</span></label>
+          <label class="tag-chip active"><input type="checkbox" id="feature_bill" checked onchange="this.closest('.tag-chip').classList.toggle('active',this.checked)"><span>🧾 Hesap isteme</span></label>
+          <label class="tag-chip active"><input type="checkbox" id="feature_loyalty" checked onchange="this.closest('.tag-chip').classList.toggle('active',this.checked)"><span>🎁 Kaptan Sadakat Kartı</span></label>
+        </div>
+        <div class="admin-actions"><button class="btn primary" onclick="saveFeatures()">💾 Özellikleri kaydet</button></div>
+        <div id="featureStatus" role="status" style="font-size:12px;color:var(--muted);margin-top:8px"></div>
+      </div>
+    </div>
     <div class="admin-tab-content" id="tab-settings">
       <div class="admin-panel">
         <h3>🔐 Şifre</h3>
@@ -1619,10 +1669,10 @@ body.hide-waiter .waiter-btn{display:none!important}
   <div class="cart-total"><span>Toplam</span><span id="cartTotal">0,00 ₺</span></div>
   <label style="font-size:12px;color:var(--muted)">Kupon kodu (isteğe bağlı)</label>
   <div style="display:flex;gap:7px"><input id="orderCoupon" class="cart-input" style="flex:1" maxlength="20" placeholder="KODUNUZ"><button class="btn secondary" style="width:auto;margin:5px 0 10px" onclick="applyOrderCoupon()">Uygula</button></div><div id="couponMessage" class="feature-muted"></div>
-  <label style="font-size:12px;color:var(--muted)">Masa numaranız</label>
-  <input id="orderTable" class="cart-input" inputmode="numeric" maxlength="10" placeholder="Örn. 12">
-  <label style="font-size:12px;color:var(--muted)">Sipariş notu (isteğe bağlı)</label>
-  <input id="orderNote" class="cart-input" maxlength="180" placeholder="Örn. Kahve şekersiz olsun">
+  <label class="order-only" style="font-size:12px;color:var(--muted)">Masa numaranız</label>
+  <input id="orderTable" class="cart-input order-only" inputmode="numeric" maxlength="10" placeholder="Örn. 12">
+  <label class="order-only" style="font-size:12px;color:var(--muted)">Sipariş notu (isteğe bağlı)</label>
+  <input id="orderNote" class="cart-input order-only" maxlength="180" placeholder="Örn. Kahve şekersiz olsun">
   <div id="cartError" style="color:#ff9b9b;font-size:12px;min-height:18px"></div>
   <button id="submitOrderBtn" class="btn primary" onclick="submitOrder()">Siparişi Gönder →</button>
  </div>
@@ -1667,6 +1717,9 @@ body.hide-waiter .waiter-btn{display:none!important}
   </div>
 </div>
 
+<!-- Canlı Etkinlik -->
+<div id="quizScreen"><div class="quiz-wrap"><div id="quizBody"></div>
+<button onclick="closeQuiz()" style="margin-top:18px;background:none;border:0;color:var(--muted);text-decoration:underline">Menüye dön</button></div></div>
 <!-- Garson Çağır -->
 <div id="waiterModal" class="modal" onclick="if(event.target===this)closeWaiterModal()">
   <div class="modal-card" style="max-width:380px;text-align:center;padding:26px 22px;">
@@ -1728,7 +1781,7 @@ body.hide-waiter .waiter-btn{display:none!important}
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-app.js";
   import {
-    getFirestore, doc, getDoc, setDoc, deleteDoc,
+    getFirestore, where, serverTimestamp, doc, getDoc, setDoc, deleteDoc,
     collection, getDocs, onSnapshot, writeBatch, increment,
     addDoc, query, orderBy, limit
   } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-firestore.js";
@@ -1746,7 +1799,7 @@ body.hide-waiter .waiter-btn{display:none!important}
   const app = initializeApp(firebaseConfig);
   const db = getFirestore(app);
   const auth = getAuth(app);
-  window.__fb = { db, doc, getDoc, setDoc, deleteDoc, collection, getDocs, onSnapshot, writeBatch, increment, addDoc, query, orderBy, limit, auth, signInWithEmailAndPassword, signOut, onAuthStateChanged };
+  window.__fb = { db, doc, getDoc, setDoc, deleteDoc, collection, getDocs, onSnapshot, writeBatch, increment, addDoc, query, orderBy, limit, where, serverTimestamp, auth, signInWithEmailAndPassword, signOut, onAuthStateChanged };
   window.dispatchEvent(new Event('firebase-ready'));
 </script>
 <script>
@@ -2248,7 +2301,7 @@ function applyTheme(t){
   body.classList.toggle('hide-tags', !t.showTags);
   body.classList.toggle('hide-favorites', !t.showFavorites);
   body.classList.toggle('hide-musicmenu', t.showMusicMenu===false);
-  body.classList.toggle('hide-waiter', t.showWaiter===false);
+  applyFeatures();
 }
 
 function fillThemeForm(t){
@@ -2740,7 +2793,7 @@ function renderProductCard(p){
       <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
         ${priceHtml}
         <button class="fav-btn" onclick="toggleFavorite('${p.id}')" aria-label="Favori" style="background:none;border:0;font-size:16px;cursor:pointer;padding:2px;">${fav?'❤️':'🤍'}</button>
-        <button onclick="addToCart('${p.id}')" style="border:1px solid rgba(215,173,91,.5);background:rgba(215,173,91,.12);color:var(--gold2);border-radius:8px;padding:5px 9px;font-size:11px;font-weight:700;cursor:pointer">＋ Sepete Ekle</button>
+        <button class="cart-add" onclick="addToCart('${p.id}')" style="border:1px solid rgba(215,173,91,.5);background:rgba(215,173,91,.12);color:var(--gold2);border-radius:8px;padding:5px 9px;font-size:11px;font-weight:700;cursor:pointer">＋ Sepete Ekle</button>
       </div>
     </div>
   `;
@@ -3190,8 +3243,13 @@ async function requestNotificationPermission(){
         } catch (err) { reject(err); }
       });
     });
-    if(btn) btn.style.display = 'none';
-    showInAppToast('🔔 Bildirim ayarı', 'İzin durumun OneSignal üzerinden kontrol edildi.');
+    const subscribed = await new Promise(resolve => window.OneSignalDeferred.push(os => resolve(!!os.User.PushSubscription.optedIn)));
+    if(subscribed){
+      if(btn) btn.style.display = 'none';
+      showInAppToast('🔔 Bildirimler açık', 'Kampanyalardan haberdar olacaksınız.');
+    }else{
+      showInAppToast('🔕 Bildirimler açılamadı', 'Tarayıcı ayarlarından izin verin. iPhone’da önce ana ekrana ekleyin.');
+    }
   } catch (err) {
     console.error('OneSignal izin/abonelik hatası:', err);
     alert('Bildirim aboneliği başlatılamadı. Uygulamayı ana ekrandaki simgesinden açıp tekrar deneyin.');
@@ -3267,7 +3325,12 @@ async function sendPushNotification(){
       body: JSON.stringify({ title, body })
     });
     const result = await response.json().catch(()=>({}));
-    if(!response.ok) throw new Error(result.error || ('Sunucu hatası: ' + response.status));
+    const detail = [result.error, result.errors, result.message].filter(Boolean)
+      .map(x => typeof x === 'string' ? x : JSON.stringify(x)).join(' ');
+    if(!response.ok || result.success === false) throw new Error('Kod ' + response.status + ': ' + (detail || 'Sunucu açıklama göndermedi.'));
+    // OneSignal, abone yoksa da 200 döndürebilir.
+    if(result.errors && Object.keys(result.errors).length) throw new Error('OneSignal: ' + JSON.stringify(result.errors));
+    if(result.recipients === 0) throw new Error('Bildirime abone cihaz bulunamadı.');
 
     // Firestore yalnızca eski admin bildirim geçmişini göstermek için best-effort kullanılır.
     if(window.__fbPush){
@@ -3281,7 +3344,9 @@ async function sendPushNotification(){
     alert('✅ Gerçek Push bildirimi OneSignal’a gönderildi. Abone olan cihazlara iletilmek üzere kuyruğa alındı.');
   }catch(e){
     console.error('Push gönderim hatası:', e);
-    alert('❌ Bildirim gönderilemedi: ' + (e.message || e));
+    alert('❌ Bildirim gönderilemedi: ' + (e instanceof TypeError
+      ? 'send-push sunucusuna ulaşılamadı. İnternet bağlantısını, Supabase fonksiyonunun yayında olduğunu ve CORS ayarını kontrol edin.'
+      : (e.message || e)));
   }finally{
     if(button){ button.disabled = false; button.textContent = '🔔 Bildirimi Gönder'; }
   }
@@ -3531,16 +3596,17 @@ const CART_KEY='kaptanKoskuCartV1';
 function getCart(){try{return JSON.parse(localStorage.getItem(CART_KEY)||'[]')}catch(e){return[]}}
 function saveCart(items){localStorage.setItem(CART_KEY,JSON.stringify(items));renderCartButton();}
 function productCurrentPrice(p){const d=Number(p.discountPrice);return d>0&&d<Number(p.price)?d:Number(p.price)||0}
-function addToCart(id){const p=products.find(x=>String(x.id)===String(id));if(!p)return;const cart=getCart();const row=cart.find(x=>String(x.id)===String(id));if(row)row.qty=Math.min(99,(Number(row.qty)||1)+1);else cart.push({id:String(p.id),qty:1});saveCart(cart);showInAppToast('🧺 Sepete eklendi',p.name+' sepetinize eklendi.');}
-function addFavoritesToCart(){const favs=getFavorites();if(!favs.length){showInAppToast('Favoriler boş','Önce menüde ürünleri ❤️ ile favoriye ekleyin.');return;}const c=getCart();favs.forEach(id=>{const p=products.find(x=>String(x.id)===String(id));if(!p)return;const row=c.find(x=>String(x.id)===String(id));if(row)row.qty=Math.min(99,(Number(row.qty)||1)+1);else c.push({id:String(id),qty:1});});saveCart(c);renderCart();showInAppToast('❤️ Favoriler eklendi','Favori ürünleriniz sepete aktarıldı.');}
+function addToCart(id){if(!featureOn('cart'))return;const p=products.find(x=>String(x.id)===String(id));if(!p)return;const cart=getCart();const row=cart.find(x=>String(x.id)===String(id));if(row)row.qty=Math.min(99,(Number(row.qty)||1)+1);else cart.push({id:String(p.id),qty:1});saveCart(cart);showInAppToast('🧺 Sepete eklendi',p.name+' sepetinize eklendi.');}
+function addFavoritesToCart(){if(!featureOn('cart'))return;const favs=getFavorites();if(!favs.length){showInAppToast('Favoriler boş','Önce menüde ürünleri ❤️ ile favoriye ekleyin.');return;}const c=getCart();favs.forEach(id=>{const p=products.find(x=>String(x.id)===String(id));if(!p)return;const row=c.find(x=>String(x.id)===String(id));if(row)row.qty=Math.min(99,(Number(row.qty)||1)+1);else c.push({id:String(id),qty:1});});saveCart(c);renderCart();showInAppToast('❤️ Favoriler eklendi','Favori ürünleriniz sepete aktarıldı.');}
 function changeCartQty(id,delta){let c=getCart();const x=c.find(i=>String(i.id)===String(id));if(x)x.qty+=delta;c=c.filter(i=>i.qty>0);saveCart(c);renderCart();}
 function renderCartButton(){const c=getCart();const n=c.reduce((a,x)=>a+(Number(x.qty)||0),0);const b=document.getElementById('cartFloat');if(b){b.style.display=(n&&document.getElementById('menu').style.display!=='none')?'flex':'none';document.getElementById('cartCount').textContent=n;}}
-function openCart(){const t=sessionStorage.getItem('kaptanKoskuTable')||localStorage.getItem('kaptanKoskuLastTable')||new URLSearchParams(location.search).get('masa')||'';document.getElementById('orderTable').value=t;const ta=document.getElementById('tableAccountNo');if(ta)ta.value=t;document.getElementById('cartModal').style.display='flex';renderCart();}
+function openCart(){if(!featureOn('cart'))return;const t=sessionStorage.getItem('kaptanKoskuTable')||localStorage.getItem('kaptanKoskuLastTable')||new URLSearchParams(location.search).get('masa')||'';document.getElementById('orderTable').value=t;const ta=document.getElementById('tableAccountNo');if(ta)ta.value=t;document.getElementById('cartModal').style.display='flex';renderCart();}
 function closeCart(){document.getElementById('cartModal').style.display='none';}
 function renderCart(){const c=getCart(),el=document.getElementById('cartItems');let total=0;if(!c.length){el.innerHTML='<div class="empty-products" style="text-align:center;padding:24px">Sepetiniz henüz boş. Menüden ürün ekleyebilirsiniz. ☕</div>';}
 else{el.innerHTML=c.map(row=>{const p=products.find(x=>String(x.id)===String(row.id));if(!p)return '';const price=productCurrentPrice(p),sum=price*row.qty;total+=sum;return `<div class="cart-line">${p.image?`<img src="${p.image}" alt="">`:'<div style="width:54px;height:54px;border-radius:10px;background:#222;display:grid;place-items:center">☕</div>'}<div class="cart-line-info"><strong>${escapeHtml(p.name)}</strong><small>${price.toFixed(2).replace('.',',')} ₺ × ${row.qty} = ${sum.toFixed(2).replace('.',',')} ₺</small></div><div class="qty-controls"><button onclick="changeCartQty('${escapeAttr(row.id)}',-1)">−</button><b>${row.qty}</b><button onclick="changeCartQty('${escapeAttr(row.id)}',1)">＋</button></div></div>`}).join('');}
 const discount=activeCoupon?total*activeCoupon.percent/100:0;document.getElementById('cartTotal').textContent=moneyTR(Math.max(0,total-discount))+(discount?' · '+activeCoupon.percent+'% indirim':'');}
 async function submitOrder(){
+  if(!featureOn('cart')||!featureOn('order'))return;
  const c=getCart(),table=document.getElementById('orderTable').value.trim(),err=document.getElementById('cartError'),btn=document.getElementById('submitOrderBtn');err.textContent='';
  if(!c.length){err.textContent='Sepetiniz boş.';return;}if(!table){err.textContent='Lütfen masa numaranızı girin.';return;}
  const lines=[];let subtotal=0;for(const row of c){const p=products.find(x=>String(x.id)===String(row.id));if(!p)continue;const price=productCurrentPrice(p),qty=Math.max(1,Math.min(99,Number(row.qty)||1));lines.push({productId:String(p.id),name:String(p.name),quantity:qty,unitPrice:price,lineTotal:Number((price*qty).toFixed(2))});subtotal+=price*qty;}
@@ -3550,7 +3616,7 @@ async function submitOrder(){
  try{
    const result=await callKaptanOrderApi({action:'create',table,items:lines,note:document.getElementById('orderNote').value.trim(),discountPercent});
    const orderId=result.orderId;const finalTotal=Number(result.total)||0;
-   saveCart([]);if(finalTotal>=100){const pts=Math.floor(finalTotal/100);localStorage.setItem('kaptanKoskuLoyaltyPoints',String((Number(localStorage.getItem('kaptanKoskuLoyaltyPoints'))||0)+pts));renderLoyalty();}
+   saveCart([]);if(finalTotal>=100&&featureOn('loyalty')){const pts=Math.floor(finalTotal/100);localStorage.setItem('kaptanKoskuLoyaltyPoints',String((Number(localStorage.getItem('kaptanKoskuLoyaltyPoints'))||0)+pts));renderLoyalty();}
    activeCoupon=null;document.getElementById('orderCoupon').value='';document.getElementById('couponMessage').textContent='';document.getElementById('orderNote').value='';renderCart();
    document.getElementById('cartItems').innerHTML='<div style="text-align:center;padding:28px 8px"><div style="font-size:42px">✅</div><h3 style="color:var(--gold2)">Siparişiniz alındı!</h3><p style="color:var(--muted);font-size:13px">Masa '+escapeHtml(table)+' için siparişiniz işletmeye iletildi.</p><small style="color:var(--muted)">Sipariş No: '+escapeHtml(String(orderId).slice(-7).toUpperCase())+'</small></div>';
    document.getElementById('cartTotal').textContent='0,00 ₺';setTimeout(closeCart,4500);
@@ -3602,6 +3668,7 @@ function captureTableFromUrl(){
 }
 
 function openWaiterModal(){
+  if(!featureOn('waiter')) return;
   const input = document.getElementById('waiterTable');
   document.getElementById('waiterFormView').style.display = 'block';
   document.getElementById('waiterDoneView').style.display = 'none';
@@ -3616,6 +3683,7 @@ function closeWaiterModal(){
 }
 
 function callWaiter(){
+  if(!featureOn('waiter')) return;
   const table = document.getElementById('waiterTable').value.trim();
   const err = document.getElementById('waiterError');
   if(!table){ err.textContent = 'Lütfen masa numaranızı yazın.'; return; }
@@ -4046,6 +4114,13 @@ async function initCloudSync(){
     }
   }, err=>console.warn('Zamanlı duyuru senkronizasyon hatası:', err));
 
+  onSnapshot(doc(db,'settings','features'), snap=>{
+    if(!snap.exists()) return;
+    localStorage.setItem(FEATURE_KEY, JSON.stringify(snap.data()));
+    applyFeatures();
+    fillFeatureForm();
+  }, err=>console.warn('Özellik ayarı senkronizasyon hatası:', err));
+
   onSnapshot(doc(db,'settings','theme'), snap=>{
     if(!snap.exists()) return;
     const t = {...getDefaultTheme(), ...snap.data()};
@@ -4112,7 +4187,7 @@ function renderLoyalty(){const el=document.getElementById('loyaltyPoints');if(el
 async function applyOrderCoupon(){const code=(document.getElementById('orderCoupon')?.value||'').trim().toUpperCase(),msg=document.getElementById('couponMessage');if(!code){msg.textContent='Kupon kodunu yazın.';return;}if(!window.__fb){msg.textContent='Sunucu bağlantısı hazır değil.';return;}try{const {db,doc,getDoc}=window.__fb;const snap=await getDoc(doc(db,'settings','activeCoupon'));if(!snap.exists()||!snap.data().active||String(snap.data().code).toUpperCase()!==code){activeCoupon=null;msg.textContent='Bu kupon geçerli değil veya süresi dolmuş.';return;}activeCoupon={code,percent:Math.max(1,Math.min(50,Number(snap.data().percent)||0))};msg.textContent='%'+activeCoupon.percent+' indirim uygulandı. Sipariş gönderiminde hesaplanacak.';renderCart();}catch(e){msg.textContent='Kupon kontrol edilemedi. Tekrar deneyin.';}}
 async function saveCouponSettings(){const code=(document.getElementById('couponCodeAdmin').value||'').trim().toUpperCase(),percent=Number(document.getElementById('couponPercentAdmin').value);const el=document.getElementById('couponAdminStatus');if(!/^[A-Z0-9_-]{3,20}$/.test(code)||percent<1||percent>50){el.textContent='3-20 karakterli kod ve %1-%50 arasında indirim girin.';return;}try{const {db,doc,setDoc}=window.__fb;await setDoc(doc(db,'settings','activeCoupon'),{code,percent,active:true,updatedAt:Date.now()});el.textContent=code+' kuponu aktif.';}catch(e){el.textContent='Kaydedilemedi. Firestore izinlerini kontrol edin.';}}
 async function disableCoupon(){try{const {db,doc,setDoc}=window.__fb;await setDoc(doc(db,'settings','activeCoupon'),{active:false,updatedAt:Date.now()},{merge:true});activeCoupon=null;document.getElementById('couponAdminStatus').textContent='Kupon kapatıldı.';}catch(e){document.getElementById('couponAdminStatus').textContent='Kupon kapatılamadı.';}}
-async function requestTableBill(){const table=(document.getElementById('tableAccountNo').value||'').trim(),out=document.getElementById('tableAccountResult');if(!table){out.textContent='Masa numaranızı girin.';return;}if(!window.__fb){out.textContent='Sunucu bağlantısı hazır değil.';return;}try{const {db,collection,addDoc}=window.__fb;await addDoc(collection(db,'tableRequests'),{table,type:'bill',status:'pending',createdAt:Date.now()});out.textContent='✅ Hesap talebiniz masanıza iletildi.';}catch(e){out.textContent='Talep gönderilemedi. İnternet bağlantınızı kontrol edin.';}}
+async function requestTableBill(){if(!featureOn('bill'))return;const table=(document.getElementById('tableAccountNo').value||'').trim(),out=document.getElementById('tableAccountResult');if(!table){out.textContent='Masa numaranızı girin.';return;}if(!window.__fb){out.textContent='Sunucu bağlantısı hazır değil.';return;}try{const {db,collection,addDoc}=window.__fb;await addDoc(collection(db,'tableRequests'),{table,type:'bill',status:'pending',createdAt:Date.now()});out.textContent='✅ Hesap talebiniz masanıza iletildi.';}catch(e){out.textContent='Talep gönderilemedi. İnternet bağlantınızı kontrol edin.';}}
 async function viewTableAccount(){const table=(document.getElementById('tableAccountNo').value||'').trim(),out=document.getElementById('tableAccountResult');if(!table){out.textContent='Masa numaranızı girin.';return;}out.textContent='Siparişler yükleniyor…';try{const data=await callKaptanOrderApi({action:'table-account',table});const rows=data.orders||[];let sum=0,lines=[];rows.forEach(o=>{sum+=Number(o.total)||0;lines.push('#'+String(o.id).slice(-6).toUpperCase()+' · '+(o.items||[]).map(i=>(i.quantity||1)+'× '+i.name).join(', '));});out.innerHTML=lines.length?lines.map(escapeHtml).join('<br>')+'<br><strong style="color:var(--gold2)">Açık hesap: '+moneyTR(sum)+'</strong>':'Bu masa için açık sipariş bulunamadı.';}catch(e){console.error(e);out.textContent='Masa siparişleri alınamadı: '+(e.message||'Bağlantı hatası');}}
 let tableReqs=[];
 function startTableRequestListener(){if(tableRequestUnsub)return;if(!window.__fb){window.addEventListener('firebase-ready',startTableRequestListener,{once:true});return;}const {db,collection,query,orderBy,limit,onSnapshot}=window.__fb;tableRequestUnsub=onSnapshot(query(collection(db,'tableRequests'),orderBy('createdAt','desc'),limit(50)),snap=>{tableReqs=[];snap.forEach(d=>tableReqs.push({id:d.id,...d.data()}));renderTableRequests();},e=>{const el=document.getElementById('tableRequestList');if(el)el.textContent='Masa talepleri okunamadı. Firestore izinlerini kontrol edin.';});}
@@ -4122,9 +4197,45 @@ function renderWaiterReadyOrders(){const el=document.getElementById('waiterReady
 function renderKitchen(){const el=document.getElementById('kitchenOrderList');if(!el)return;const list=orders.filter(o=>['pending','preparing'].includes(o.status));el.innerHTML=list.length?list.map(o=>`<article class="kitchen-card"><div style="display:flex;justify-content:space-between;gap:8px"><h4>Masa ${escapeHtml(o.table||'?')}</h4><span class="order-status">${o.status==='pending'?'Yeni Sipariş':'Hazırlanıyor'}</span></div><small style="color:var(--muted)">#${escapeHtml(o.id.slice(-7).toUpperCase())} · ${new Date(o.createdAt||Date.now()).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}</small><div class="kitchen-items">${(o.items||[]).map(i=>`<div><b>${Number(i.quantity)||1}×</b> ${escapeHtml(i.name)}</div>`).join('')}${o.note?'<small>Not: '+escapeHtml(o.note)+'</small>':''}</div>${o.status==='pending'?`<button class="kitchen-start" onclick="updateOrderStatus('${o.id}','preparing')">Hazırlamaya Başla</button>`:`<button class="kitchen-ready" onclick="updateOrderStatus('${o.id}','ready')">✓ Hazır</button>`}</article>`).join(''):'<div class="feature-muted">Şu anda hazırlanacak sipariş yok. Yeni siparişler burada anlık görünür.</div>';}
 function renderReports(){const count=document.getElementById('reportOrderCount');if(!count)return;const revenue=orders.reduce((a,o)=>a+(Number(o.total)||0),0),pending=orders.filter(o=>['pending','preparing'].includes(o.status)).length;count.textContent=orders.length;document.getElementById('reportRevenue').textContent=moneyTR(revenue);document.getElementById('reportPending').textContent=pending;const tally={};orders.forEach(o=>(o.items||[]).forEach(i=>tally[i.name]=(tally[i.name]||0)+(Number(i.quantity)||1)));const top=Object.entries(tally).sort((a,b)=>b[1]-a[1]).slice(0,5);document.getElementById('reportTopProducts').innerHTML=top.length?top.map(([n,q],i)=>`${i+1}. ${escapeHtml(n)} — ${q} adet`).join('<br>'):'Henüz veri yok.';}
 
+// ===== ÖZELLİK AÇ / KAPAT =====
+const FEATURE_KEY='kaptanKoskuFeatures';
+const FEATURE_NAMES=['cart','order','waiter','bill','loyalty'];
+function getFeatures(){
+  let saved={};try{saved=JSON.parse(localStorage.getItem(FEATURE_KEY))||{};}catch(e){}
+  // Daha önce Tasarım sekmesinden kapatılan garson butonu kapalı kalsın.
+  let oldWaiter=true;try{oldWaiter=getThemeData().showWaiter!==false;}catch(e){}
+  return {cart:true,order:true,waiter:oldWaiter,bill:true,loyalty:true,...saved};
+}
+function featureOn(name){return getFeatures()[name]!==false;}
+function applyFeatures(){
+  const f=getFeatures();
+  FEATURE_NAMES.forEach(n=>document.body.classList.toggle('hide-'+n,f[n]===false));
+  document.body.classList.toggle('hide-order',f.order===false||f.cart===false);
+  if(f.cart===false) closeCart();
+  if(f.waiter===false) closeWaiterModal();
+}
+function fillFeatureForm(){
+  const f=getFeatures();
+  FEATURE_NAMES.forEach(n=>{const el=document.getElementById('feature_'+n);if(!el)return;el.checked=f[n]!==false;el.closest('.tag-chip').classList.toggle('active',el.checked);});
+}
+async function saveFeatures(){
+  const status=document.getElementById('featureStatus'),data={};
+  FEATURE_NAMES.forEach(n=>data[n]=document.getElementById('feature_'+n).checked);
+  if(!window.__fb){status.textContent='Sunucu bağlantısı hazır değil, ayar kaydedilmedi.';return;}
+  status.textContent='Kaydediliyor…';
+  try{
+    const {db,doc,setDoc}=window.__fb;
+    await setDoc(doc(db,'settings','features'),data);
+    localStorage.setItem(FEATURE_KEY,JSON.stringify(data));
+    applyFeatures();
+    status.textContent='✅ Kaydedildi. Açık olan müşteri ekranları da güncellenir.';
+  }catch(e){console.error(e);status.textContent='Kaydedilemedi: '+(e.message||'Firestore izinlerini kontrol edin.');}
+}
+
 // ===== BAŞLATMA =====
 document.addEventListener('DOMContentLoaded', function() {
   applyTheme(getThemeData());
+  fillFeatureForm();
   populateCategories();
   renderAdmin();
   updateStats();
@@ -4158,6 +4269,232 @@ document.addEventListener('DOMContentLoaded', function() {
     categoryFilter.addEventListener('change', filterProducts);
   }
 });
+</script>
+<script>
+// ===== CANLI ETKİNLİK (YARIŞMA) =====
+(function(){
+const $=id=>document.getElementById(id);
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+const fb=()=>window.__fb;
+const ref=(c,id)=>fb().doc(fb().db,c,id);
+const col=c=>fb().collection(fb().db,c);
+const bySession=(c,field,val)=>fb().query(col(c),fb().where(field,'==',val));
+const toMs=t=>t&&t.toMillis?t.toMillis():0;
+const store=(k,v)=>{if(v===undefined){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}}localStorage.setItem(k,JSON.stringify(v));};
+
+let quiz={state:'off'};
+let offset=Number(localStorage.getItem('kkQuizOffset'))||0; // sunucu saati - cihaz saati
+const now=()=>Date.now()+offset;
+// Sunucu zamanı henüz gelmediyse (startedAt boş) süre dolmuş sayılmaz.
+const secondsLeft=()=>!toMs(quiz.startedAt)?quiz.duration:Math.max(0,Math.ceil((toMs(quiz.startedAt)+quiz.duration*1000-now())/1000));
+
+// Sunucu zamanıyla yazıp geri okuyarak cihaz saatindeki farkı ölçer.
+async function writeTimed(reference,data,field){
+  const before=Date.now();
+  await fb().setDoc(reference,{...data,[field]:fb().serverTimestamp()},{merge:true});
+  const after=Date.now();
+  try{
+    const t=toMs((await fb().getDoc(reference)).data()?.[field]);
+    if(t){offset=t-(before+after)/2;localStorage.setItem('kkQuizOffset',offset);}
+  }catch(e){}
+}
+
+/* ---------- MÜŞTERİ ---------- */
+let me=null,meUnsub=null,answered={},sending=false,joinError='',lastView='';
+const overlay=()=>$('quizScreen');
+
+function loadMe(){
+  const saved=store('kkQuizMe');
+  if(!saved||saved.sessionId!==quiz.sessionId){me=null;answered={};if(meUnsub){meUnsub();meUnsub=null;}return;}
+  if(meUnsub&&me&&me.id===saved.id)return;
+  if(meUnsub)meUnsub();
+  me={...saved,status:'active'};
+  answered=store('kkQuizAnswers-'+saved.id)||{};
+  meUnsub=fb().onSnapshot(ref('quizPlayers',saved.id),s=>{if(s.exists()){me={...saved,...s.data()};renderPlayer();}},e=>console.warn('Yarışmacı okunamadı',e));
+}
+
+window.openQuiz=function(){overlay().style.display='flex';lastView='';renderPlayer();};
+window.closeQuiz=function(){overlay().style.display='none';};
+
+async function join(){
+  const name=$('quizName').value.trim().replace(/\s+/g,' ');
+  if(name.length<2){joinError='En az 2 harflik bir isim yazın.';lastView='';renderPlayer();return;}
+  const btn=$('quizJoinBtn');btn.disabled=true;
+  const id=newId(),sessionId=quiz.sessionId;
+  try{
+    await writeTimed(ref('quizPlayers',id),{sessionId,name,status:'active',lastRound:-1},'joinedAt');
+    store('kkQuizMe',{id,sessionId,name});joinError='';loadMe();
+  }catch(e){console.error(e);joinError='Katılamadınız. Bağlantınızı kontrol edip tekrar deneyin.';}
+  lastView='';renderPlayer();
+}
+
+async function answer(i){
+  if(sending||answered[quiz.index]!==undefined||secondsLeft()<=0)return;
+  sending=true;const index=quiz.index,key=quiz.sessionId+'_'+index;
+  answered[index]=i;lastView='';renderPlayer();
+  try{
+    await fb().setDoc(ref('quizAnswers',key+'_'+me.id),{key,playerId:me.id,choice:i,answeredAt:fb().serverTimestamp()});
+    store('kkQuizAnswers-'+me.id,answered);
+  }catch(e){console.error(e);delete answered[index];joinError='Cevap gönderilemedi, tekrar dokunun.';}
+  sending=false;lastView='';renderPlayer();
+}
+
+function playerView(){
+  const msg=(title,text)=>`<h2>${title}</h2><p>${text}</p>`;
+  const s=quiz.state;
+  if(s==='off')return msg('Şu an etkinlik yok','Etkinlik başladığında buradan katılabilirsiniz.');
+  if(s==='finished'){
+    const w=quiz.winners||[];
+    return msg('Yarışma bitti',w.length?'Sona kalanlar:':'Bu yarışmada sona kalan olmadı.')+w.map(n=>`<div class="quiz-winner">🏆 ${esc(n)}</div>`).join('');
+  }
+  if(!me){
+    if(s!=='lobby')return msg('Yarışma başladı','Katılım kapandı. Bir sonraki etkinlikte görüşelim.');
+    return msg('Yarışmaya katıl','Listede görünecek isminizi yazın.')+`<input id="quizName" maxlength="24" placeholder="İsminiz" autocomplete="nickname"><div class="quiz-error">${esc(joinError)}</div><button class="btn primary" id="quizJoinBtn">Katıl</button>`;
+  }
+  if(me.status==='out')return msg('Elendiniz','Katıldığınız için teşekkürler, '+esc(me.name)+'.')+(s==='reveal'?`<p>Doğru cevap: <b>${esc(quiz.options[quiz.correct])}</b></p>`:'');
+  if(s==='lobby')return msg('Katıldınız, '+esc(me.name),'İlk soruyu bekleyin. Bu ekranı kapatmayın.');
+  if(s==='reveal'){
+    if(me.lastRound!==quiz.index)return msg('Süre doldu','Sonuç bekleniyor…');
+    return msg('Doğru cevap!','Sıradaki soruyu bekleyin.');
+  }
+  const left=secondsLeft(),mine=answered[quiz.index];
+  return `<div class="quiz-time" id="quizTime">${left}</div><h2>${esc(quiz.text)}</h2>`+
+    quiz.options.map((o,i)=>`<button class="quiz-option${mine===i?' picked':''}" data-i="${i}" ${mine!==undefined||left<=0?'disabled':''}>${esc(o)}</button>`).join('')+
+    `<p>${mine!==undefined?'Cevabınız alındı. Sürenin bitmesini bekleyin.':left<=0?'Süre doldu.':'Tek cevap hakkınız var.'}</p><div class="quiz-error">${esc(joinError)}</div>`;
+}
+
+function renderPlayer(){
+  const el=$('quizBody');if(!el||overlay().style.display==='none')return;
+  const html=playerView();
+  if(html.replace(/id="quizTime">\d+/,'')===lastView){const t=$('quizTime');if(t)t.textContent=secondsLeft();return;}
+  lastView=html.replace(/id="quizTime">\d+/,'');
+  const typed=$('quizName')?.value;
+  el.innerHTML=html;
+  if(typed&&$('quizName'))$('quizName').value=typed;
+  if($('quizJoinBtn'))$('quizJoinBtn').onclick=join;
+  el.querySelectorAll('.quiz-option').forEach(b=>b.onclick=()=>answer(Number(b.dataset.i)));
+}
+
+function subscribe(){
+  fb().onSnapshot(ref('settings','quiz'),s=>{
+    const next=s.exists()?s.data():{state:'off'};
+    if(next.index!==quiz.index||next.state!==quiz.state)joinError='';
+    quiz=next;
+    if(quiz.sessionId)loadMe();
+    $('quizHomeBtn').classList.toggle('live',['lobby','question','reveal'].includes(quiz.state));
+    renderPlayer();renderHost();
+  },e=>console.warn('Etkinlik okunamadı',e));
+}
+
+/* ---------- YÖNETİCİ ---------- */
+let questions=[],players=[],hostStarted=false,playersUnsub=null,playersSession=null,busy=false,hostError='';
+
+window.startQuizAdmin=function(){
+  if(hostStarted||!fb())return;hostStarted=true;
+  const fail=e=>{hostStarted=false;hostError='Okunamadı. Firestore kurallarını kontrol edin.';console.warn(e);renderHost();};
+  fb().onSnapshot(col('quizQuestions'),snap=>{questions=[];snap.forEach(d=>questions.push({id:d.id,...d.data()}));questions.sort((a,b)=>a.createdAt-b.createdAt);renderHost();},fail);
+  renderHost();
+};
+
+function watchPlayers(){
+  if(!hostStarted||!quiz.sessionId||playersSession===quiz.sessionId)return;
+  if(playersUnsub)playersUnsub();
+  playersSession=quiz.sessionId;players=[];
+  playersUnsub=fb().onSnapshot(bySession('quizPlayers','sessionId',quiz.sessionId),snap=>{
+    players=[];snap.forEach(d=>players.push({id:d.id,...d.data()}));
+    players.sort((a,b)=>(a.status==='out')-(b.status==='out')||a.name.localeCompare(b.name,'tr'));
+    renderHost();
+  },e=>{playersSession=null;console.warn(e);});
+}
+
+async function run(fn){
+  if(busy)return;busy=true;hostError='';renderHost();
+  try{await fn();}catch(e){console.error(e);hostError='İşlem yapılamadı: '+(e.message||e);}
+  busy=false;renderHost();
+}
+const setQuiz=data=>fb().setDoc(ref('settings','quiz'),data);
+
+window.quizOpenLobby=()=>run(async()=>{
+  if(!questions.length)throw new Error('Önce en az bir soru ekleyin.');
+  await setQuiz({state:'lobby',sessionId:newId(),index:-1});
+});
+window.quizNext=()=>run(async()=>{
+  const index=quiz.index+1,q=questions[index];
+  if(!q)return;
+  // Doğru cevap, süre bitene kadar müşteriye açık belgeye yazılmaz.
+  await writeTimed(ref('settings','quiz'),{state:'question',sessionId:quiz.sessionId,index,questionId:q.id,text:q.text,options:q.options,duration:q.duration,total:questions.length},'startedAt');
+});
+window.quizEvaluate=()=>run(async()=>{
+  if(quiz.state!=='question')return;
+  const q=questions.find(x=>x.id===quiz.questionId);
+  if(!q)throw new Error('Yayındaki soru bulunamadı.');
+  const get=fb().getDocs;
+  const [ans,list]=await Promise.all([get(bySession('quizAnswers','key',quiz.sessionId+'_'+quiz.index)),get(bySession('quizPlayers','sessionId',quiz.sessionId))]);
+  const choices={};ans.forEach(d=>choices[d.data().playerId]=d.data().choice);
+  const alive=[];list.forEach(d=>{if(d.data().status==='active')alive.push({id:d.id,...d.data()});});
+  for(let i=0;i<alive.length;i+=400){
+    const batch=fb().writeBatch(fb().db);
+    alive.slice(i,i+400).forEach(p=>batch.set(ref('quizPlayers',p.id),{status:choices[p.id]===q.correct?'active':'out',lastRound:quiz.index},{merge:true}));
+    await batch.commit();
+  }
+  await setQuiz({...quiz,state:'reveal',correct:q.correct});
+});
+window.quizFinish=()=>run(async()=>{
+  await setQuiz({state:'finished',sessionId:quiz.sessionId,index:quiz.index,winners:players.filter(p=>p.status==='active').map(p=>p.name)});
+});
+window.quizClose=()=>{if(confirm('Etkinlik kapatılsın mı?'))run(()=>setQuiz({state:'off'}));};
+
+window.quizAddQuestion=()=>run(async()=>{
+  const text=$('qText').value.trim();
+  const all=[0,1,2,3].map(i=>$('qOpt'+i).value.trim());
+  const picked=Number($('qCorrect').value),duration=Number($('qDuration').value);
+  const options=all.filter(Boolean);
+  if(!text||options.length<2||!all[picked])throw new Error('Soruyu, en az iki şıkkı ve doğru şıkkı doldurun.');
+  if(!(duration>=5&&duration<=600))throw new Error('Süre 5 ile 600 saniye arasında olmalı.');
+  const correct=all.slice(0,picked).filter(Boolean).length;
+  await fb().setDoc(ref('quizQuestions',newId()),{text,options,correct,duration,createdAt:Date.now()});
+  ['qText','qOpt0','qOpt1','qOpt2','qOpt3'].forEach(i=>$(i).value='');
+});
+window.quizDeleteQuestion=id=>{if(confirm('Soru silinsin mi?'))run(()=>fb().deleteDoc(ref('quizQuestions',id)));};
+
+function renderHost(){
+  const box=$('quizControls');if(!box||!hostStarted&&!hostError)return;
+  watchPlayers();
+  const s=quiz.state,live=s==='lobby'||s==='question'||s==='reveal';
+  const dis=busy?'disabled':'';
+  const b=(label,fn,kind='primary')=>`<button class="btn ${kind}" ${dis} onclick="${fn}()">${label}</button>`;
+  const alive=players.filter(p=>p.status==='active').length;
+  let status='Etkinlik kapalı.',buttons=b('Yayını başlat','quizOpenLobby');
+  if(s==='lobby'){status='Katılım açık. Herkes katılınca ilk soruyu gönderin.';buttons=b('İlk soruyu gönder','quizNext');}
+  if(s==='question'){status=`Soru ${quiz.index+1}: ${esc(quiz.text)}<br>Kalan süre: <b id="quizHostTime">${secondsLeft()}</b> sn`;buttons=secondsLeft()<=0?b('Süreyi değerlendir','quizEvaluate'):'';}
+  if(s==='reveal'){status=`Süre bitti. Doğru cevap: <b>${esc(quiz.options[quiz.correct])}</b>`;buttons=(quiz.index+1<questions.length?b('Sıradaki soruyu gönder','quizNext'):'')+b('Yarışmayı bitir','quizFinish',quiz.index+1<questions.length?'secondary':'primary');}
+  if(s==='finished'){status='Yarışma bitti.';buttons=b('Yeni yayın başlat','quizOpenLobby');}
+  if(live||s==='finished')buttons+=b('Etkinliği kapat','quizClose','secondary');
+  box.innerHTML=`<p>${status}</p><div class="admin-actions">${buttons}</div><div class="quiz-error">${esc(hostError)}</div>`;
+  $('quizPlayerList').innerHTML=s==='off'?'<p class="feature-muted">Yayın başlayınca katılımcılar burada görünür.</p>':
+    `<p class="feature-muted">${alive} yarışıyor, ${players.length-alive} elendi</p>`+players.map(p=>`<div class="quiz-row"><span>${esc(p.name)}</span><span class="quiz-tag ${p.status==='out'?'out':''}">${p.status==='out'?'Elendi':'Yarışıyor'}</span></div>`).join('');
+  const locked=live?'disabled':'';
+  $('quizQuestionList').innerHTML=questions.map((q,i)=>`<div class="quiz-row"><span>${i+1}. ${esc(q.text)}<br><small class="feature-muted">Doğru: ${esc(q.options[q.correct])}, ${q.duration} sn</small></span><button class="btn secondary" style="width:auto" ${locked} onclick="quizDeleteQuestion('${esc(q.id)}')">Sil</button></div>`).join('')||'<p class="feature-muted">Henüz soru yok.</p>';
+  $('quizAddBtn').disabled=live||busy;
+}
+
+setInterval(()=>{
+  if(quiz.state!=='question')return;
+  renderPlayer();
+  const t=$('quizHostTime');if(t)t.textContent=secondsLeft();
+  // Süre + 2 sn gecikme payı dolunca yönetici cihazı elemeyi yapar.
+  if(hostStarted&&!busy&&!hostError&&toMs(quiz.startedAt)&&now()>toMs(quiz.startedAt)+quiz.duration*1000+2000)quizEvaluate();
+  else if(hostStarted&&secondsLeft()<=0&&t&&t.textContent==='0'&&!$('quizControls').querySelector('button[onclick="quizEvaluate()"]'))renderHost();
+},500);
+
+function init(){
+  const installed=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true||new URLSearchParams(location.search).has('etkinlik');
+  if(installed)$('quizHomeBtn').style.display='flex';
+  if(fb())subscribe();else window.addEventListener('firebase-ready',subscribe,{once:true});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
 </script>
 </body>
 </html>
