@@ -936,6 +936,7 @@ body.hide-order.hide-bill #tableAccountPanel{display:none!important}
 .quiz-home-btn{display:none}
 .quiz-home-btn.live::after{content:"Canlı";background:#d94f4f;color:#fff;border-radius:999px;padding:2px 8px;font-size:10px}
 #quizScreen,#quizStage{--sea:#071a2b;--deck:#0e2940;--brass:#d7ad5b;--foam:#f1f5f3;--ok:#35b98a;--no:#d9605a;display:none;position:fixed;inset:0;background:radial-gradient(120% 90% at 50% 0%,#123654 0%,var(--sea) 65%);color:var(--foam);flex-direction:column;overflow:auto}
+#quizStage{height:100dvh;box-sizing:border-box;overflow:hidden}
 #quizScreen{z-index:900;align-items:center;padding:20px}
 #quizStage{z-index:950;padding:2.5vh 3vw;gap:2vh}
 .quiz-wrap{width:100%;max-width:440px;margin:auto;text-align:center}
@@ -952,25 +953,20 @@ body.hide-order.hide-bill #tableAccountPanel{display:none!important}
 .quiz-error{color:#ff9b9b;font-size:12px;min-height:16px;margin:6px 0}
 .quiz-winner{font-size:20px;margin:8px 0;color:var(--brass);font-weight:700}
 .stage-head{display:flex;justify-content:space-between;align-items:center;gap:2vw;font-family:Georgia,serif;font-size:clamp(16px,2.2vw,34px);color:var(--brass)}
-.stage-main{flex:1 0 auto;display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr);gap:3vw}
-.stage-board{display:flex;flex-direction:column;justify-content:center;text-align:center;gap:2vh}
-#quizStage .stage-board h2{font-size:clamp(24px,3.8vw,68px);line-height:1.2}
-.stage-options{display:grid;grid-template-columns:1fr 1fr;gap:1.4vw}
-.stage-option{display:flex;align-items:center;gap:1vw;text-align:left;padding:2.6vh 1.4vw;border-radius:18px;background:var(--deck);font-size:clamp(17px,2.2vw,40px);border:3px solid transparent}
-.stage-option.right{background:var(--ok);color:#04231a;border-color:#b9ffe4;font-weight:800}
-.stage-option.wrong{opacity:.35}
-.stage-votes{margin-left:auto}
-.stage-ring{width:clamp(90px,17vh,210px);aspect-ratio:1;border-radius:50%;margin:auto;display:grid;place-items:center;background:radial-gradient(var(--sea) 62%,transparent 63%),conic-gradient(var(--brass) var(--p),var(--deck) 0);font:700 clamp(32px,7vh,90px) Georgia,serif;font-variant-numeric:tabular-nums}
-.stage-side{background:rgba(14,41,64,.65);border-radius:20px;padding:1.6vh 1.2vw;max-height:72vh;overflow:auto}
-.stage-player{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:1.1vh 4px;border-bottom:1px solid rgba(215,173,91,.2);font-size:clamp(14px,1.6vw,28px)}
-.stage-player.out .stage-name{opacity:.45;text-decoration:line-through}
-.stage-names{display:flex;flex-wrap:wrap;justify-content:center;gap:1vw}
-.stage-names span{background:var(--deck);border:2px solid var(--brass);border-radius:999px;padding:1vh 1.6vw;font-size:clamp(15px,2vw,34px)}
-.stage-qr{width:clamp(150px,30vh,340px);background:#fff;padding:12px;border-radius:18px;align-self:center}
+.stage-grid{flex:1;min-height:0;min-width:0;display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));grid-template-rows:repeat(var(--r),minmax(0,1fr));gap:1vw}
+.stage-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4em;min-width:0;min-height:0;overflow:hidden;border-radius:1vw;border:2px solid var(--brass);background:var(--deck);font-size:min(calc(13vw / var(--c)),calc(17vh / var(--r)),4.5vw)}
+.stage-card b{max-width:92%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stage-card.done{background:#3b3a2a}
+.stage-card.out{border-color:transparent;background:#1a1f2b}
+.stage-card.out b{opacity:.4;text-decoration:line-through}
+#quizStage .stage-card .quiz-tag{font-size:.55em}
+.stage-center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:2vw}
+.stage-lobby{flex:1;min-height:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2vw}
+.stage-qr{width:min(22vw,45vh);background:#fff;padding:12px;border-radius:18px}
+.stage-clock{font-size:2em;font-weight:700;font-variant-numeric:tabular-nums}
 .stage-foot{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
 .stage-foot .btn{width:auto;padding:10px 22px}
 #quizStage .quiz-tag{font-size:clamp(11px,1.1vw,20px)}
-@media(max-width:800px){.stage-main{grid-template-columns:1fr}.stage-options{grid-template-columns:1fr}}
 .quiz-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}
 .quiz-tag{border-radius:999px;padding:3px 10px;font-size:11px;background:#75c98a;color:#101510;white-space:nowrap}
 .quiz-tag.out{background:#d94f4f;color:#fff}
@@ -1626,7 +1622,7 @@ body.hide-order.hide-bill #tableAccountPanel{display:none!important}
       <div class="admin-panel" style="margin-top:14px"><h3>Sorular</h3><div id="quizQuestionList"></div>
         <div class="form-grid" style="margin-top:14px">
           <div class="field full"><label>Soru</label><input id="qText" maxlength="200"></div><div class="field"><label>1. şık</label><input id="qOpt0" maxlength="80"></div><div class="field"><label>2. şık</label><input id="qOpt1" maxlength="80"></div><div class="field"><label>3. şık (isteğe bağlı)</label><input id="qOpt2" maxlength="80"></div><div class="field"><label>4. şık (isteğe bağlı)</label><input id="qOpt3" maxlength="80"></div>
-          <div class="field"><label>Doğru cevap</label><select id="qCorrect"><option value="0">1. şık</option><option value="1">2. şık</option><option value="2">3. şık</option><option value="3">4. şık</option></select></div>
+          <div class="field"><label>Doğru cevap</label><select id="qCorrect"><option value="">Doğru şıkkı seçin</option><option value="0">1. şık</option><option value="1">2. şık</option><option value="2">3. şık</option><option value="3">4. şık</option></select></div>
           <div class="field"><label>Süre (saniye)</label><input id="qDuration" type="number" min="5" max="600" value="30"></div>
         </div>
         <div class="admin-actions"><button class="btn primary" id="quizAddBtn" onclick="quizAddQuestion()">+ Soru ekle</button></div>
@@ -4364,7 +4360,7 @@ async function answer(i){
   try{
     await fb().setDoc(ref('quizAnswers',key+'_'+me.id),{key,playerId:me.id,choice:i,answeredAt:fb().serverTimestamp()});
     store('kkQuizAnswers-'+me.id,answered);
-  }catch(e){console.error(e);delete answered[index];joinError='Cevap gönderilemedi, tekrar dokunun.';}
+  }catch(e){console.error(e);delete answered[index];joinError='Cevap gönderilemedi ('+(e.code||'bağlantı')+'), tekrar dokunun.';}
   sending=false;lastView='';renderPlayer();
 }
 
@@ -4380,7 +4376,7 @@ function playerView(){
     if(s!=='lobby')return msg('Yarışma başladı','Katılım kapandı. Bir sonraki etkinlikte görüşelim.');
     return msg('Yarışmaya katıl','Listede görünecek isminizi yazın.')+`<input id="quizName" maxlength="24" placeholder="İsminiz" autocomplete="nickname"><div class="quiz-error">${esc(joinError)}</div><button class="btn primary" id="quizJoinBtn">Katıl</button>`;
   }
-  if(me.status==='out')return msg('Elendiniz','Katıldığınız için teşekkürler, '+esc(me.name)+'.','🌊')+(s==='reveal'?`<p>Doğru cevap: <b>${esc(quiz.options[quiz.correct])}</b></p>`:'');
+  if(me.status==='out')return msg('Elendiniz','Katıldığınız için teşekkürler, '+esc(me.name)+'.','🌊')+(s==='reveal'&&me.lastRound===quiz.index?`<p>Sizin cevabınız: <b>${answered[quiz.index]===undefined?'ulaşmadı':esc(quiz.options[answered[quiz.index]])}</b><br>Doğru cevap: <b>${esc(quiz.options[quiz.correct])}</b></p>`:'');
   if(s==='lobby')return msg('Katıldınız, '+esc(me.name),'İlk soruyu bekleyin. Bu ekranı kapatmayın.');
   if(s==='reveal'){
     if(me.lastRound!==quiz.index)return msg('Süre doldu','Sonuç bekleniyor…');
@@ -4389,7 +4385,7 @@ function playerView(){
   const left=secondsLeft(),mine=answered[quiz.index];
   return `<div class="quiz-time" id="quizTime">${left}</div><div class="quiz-track"><i id="quizBar" style="width:100%"></i></div><h2>${esc(quiz.text)}</h2>`+
     quiz.options.map((o,i)=>`<button class="quiz-option${mine===i?' picked':''}" data-i="${i}" ${mine!==undefined||left<=0?'disabled':''}><span class="quiz-letter">${'ABCD'[i]}</span><span>${esc(o)}</span></button>`).join('')+
-    `<p>${mine!==undefined?'Cevabınız alındı. Sürenin bitmesini bekleyin.':left<=0?'Süre doldu.':'Tek cevap hakkınız var.'}</p><div class="quiz-error">${esc(joinError)}</div>`;
+    `<p>${mine!==undefined?(sending?'Cevabınız gönderiliyor…':'Cevabınız alındı. Sürenin bitmesini bekleyin.'):left<=0?'Süre doldu.':'Tek cevap hakkınız var.'}</p><div class="quiz-error">${esc(joinError)}</div>`;
 }
 
 function renderPlayer(){
@@ -4434,7 +4430,7 @@ function watchAnswers(){
 window.openStage=function(){
   startQuizAdmin();
   $('quizStage').style.display='flex';stageView='';renderStage();
-  $('quizStage').requestFullscreen?.().catch(()=>{});
+  $('quizStage').requestFullscreen?.().then(()=>screen.orientation?.lock?.('landscape')).catch(()=>{});
   navigator.wakeLock?.request('screen').then(l=>wakeLock=l).catch(()=>{});
 };
 window.closeStage=function(){
@@ -4445,39 +4441,40 @@ window.closeStage=function(){
 
 function stageHtml(){
   const s=quiz.state,alive=players.filter(p=>p.status==='active').length;
-  const tag=p=>p.status==='out'?['out','Elendi']:s==='question'&&answers[p.id]!==undefined?['done','Cevapladı']:['',s==='finished'?'Kazandı':'Yarışıyor'];
-  const list=players.map(p=>{const [c,t]=tag(p);return `<div class="stage-player ${p.status==='out'?'out':''}"><span class="stage-name">${esc(p.name)}</span><span class="quiz-tag ${c}">${t}</span></div>`;}).join('');
+  const running=s==='question'||s==='reveal';
   const btn=(label,fn,kind='primary')=>`<button class="btn ${kind}" ${busy?'disabled':''} onclick="${fn}()">${label}</button>`;
-  let body,foot='';
+  // Kişi sayısına göre yatay ekranı dolduran ızgara.
+  const n=Math.max(1,players.length),cols=Math.max(2,Math.ceil(Math.sqrt(n*1.4))),rows=Math.max(2,Math.ceil(n/cols));
+  const cards=players.map(p=>{
+    const [c,t]=p.status==='out'?['out','Elendi']:s==='question'&&answers[p.id]!==undefined?['done','Cevapladı']:s==='lobby'?['','Hazır']:s==='finished'?['','Kazandı']:['','Yarışıyor'];
+    return `<div class="stage-card ${c}"><b>${esc(p.name)}</b><span class="quiz-tag ${c}">${t}</span></div>`;}).join('');
+  const grid=`<div class="stage-grid" style="--c:${cols};--r:${rows}">${cards}</div>`;
+  let body=grid,foot='',info='Canlı yarışma';
   if(s==='off'){
-    body='<div class="stage-board"><h2>Etkinlik henüz başlamadı</h2></div>';foot=btn('Yayını başlat','quizOpenLobby');
+    body='<div class="stage-center"><h2>Etkinlik henüz başlamadı</h2></div>';foot=btn('Yayını başlat','quizOpenLobby');
   }else if(s==='lobby'){
     const url=location.href.split('#')[0].split('?')[0]+'?etkinlik';
-    body=`<div class="stage-board"><h2>Yarışmaya katılmak için okutun</h2><img class="stage-qr" alt="Katılım QR kodu" src="https://api.qrserver.com/v1/create-qr-code/?size=400x400&data=${encodeURIComponent(url)}"><h2>${players.length} yarışmacı hazır</h2><div class="stage-names">${players.map(p=>`<span>${esc(p.name)}</span>`).join('')}</div></div>`;
+    info=players.length+' yarışmacı hazır';
+    body=`<div class="stage-lobby"><div class="stage-center"><img class="stage-qr" alt="Katılım QR kodu" src="https://api.qrserver.com/v1/create-qr-code/?size=400x400&data=${encodeURIComponent(url)}"><p>Katılmak için okutun</p></div>${grid}</div>`;
     foot=btn('İlk soruyu gönder','quizNext');
-  }else if(s==='question'||s==='reveal'){
-    const shown=s==='reveal';
-    const opts=quiz.options.map((o,i)=>{
-      const votes=shown?Object.values(answers).filter(v=>v===i).length:'';
-      return `<div class="stage-option ${shown?(i===quiz.correct?'right':'wrong'):''}"><span class="quiz-letter">${'ABCD'[i]}</span><span>${esc(o)}</span><b class="stage-votes">${votes}</b></div>`;
-    }).join('');
-    body=`<div class="stage-main"><div class="stage-board">${shown?'<h2>Süre doldu</h2>':'<div class="stage-ring" id="stageRing" style="--p:100%"></div>'}<h2>${esc(quiz.text)}</h2><div class="stage-options">${opts}</div></div><div class="stage-side">${list}</div></div>`;
-    if(shown){const more=quiz.index+1<questions.length;foot=(more?btn('Sıradaki soruyu gönder','quizNext'):'')+btn('Yarışmayı bitir','quizFinish',more?'secondary':'primary');}
+  }else if(running){
+    info=`Soru ${quiz.index+1}/${questions.length||quiz.total}, ${alive} yarışmacı kaldı`;
+    if(s==='reveal'){const more=quiz.index+1<questions.length;foot=(more?btn('Sıradaki soruyu gönder','quizNext'):'')+btn('Yarışmayı bitir','quizFinish',more?'secondary':'primary');}
     else if(secondsLeft()<=0)foot=btn('Süreyi değerlendir','quizEvaluate');
   }else{
     const w=quiz.winners||[];
-    body=`<div class="stage-board"><div class="quiz-badge">🏆</div><h2>${w.length?(w.length===1?'Kazanan':'Kazananlar'):'Bu turda sona kalan olmadı'}</h2><div class="stage-names">${w.map(n=>`<span>${esc(n)}</span>`).join('')}</div></div>`;
+    info=w.length?'🏆 Sona kalanlar':'Bu turda sona kalan olmadı';
     foot=btn('Yeni yayın başlat','quizOpenLobby');
   }
-  const info=s==='question'||s==='reveal'?`Soru ${quiz.index+1}/${questions.length||quiz.total}, ${alive} yarışmacı kaldı`:'Canlı yarışma';
-  return `<div class="stage-head"><span>⚓ Kaptan Köşkü</span><span>${info}</span></div>${s==='question'||s==='reveal'?body:`<div style="flex:1 0 auto;display:flex;flex-direction:column;justify-content:center">${body}</div>`}<div class="quiz-error">${esc(hostError)}</div><div class="stage-foot">${foot}<button class="btn secondary" onclick="closeStage()">Dev ekranı kapat</button></div>`;
+  const clock=s==='question'?'<span class="stage-clock" id="stageClock"></span>':s==='reveal'?'<span>Süre doldu</span>':'<span></span>';
+  return `<div class="stage-head"><span>⚓ Kaptan Köşkü</span>${clock}<span>${info}</span></div>${body}<div class="quiz-error">${esc(hostError)}</div><div class="stage-foot">${foot}<button class="btn secondary" onclick="closeStage()">Dev ekranı kapat</button></div>`;
 }
 function renderStage(){
   if(!stageOpen())return;
   const html=stageHtml();
   if(html!==stageView){stageView=html;$('quizStage').innerHTML=html;}
-  const ring=$('stageRing');
-  if(ring){ring.style.setProperty('--p',percent()+'%');ring.textContent=secondsLeft();}
+  const clock=$('stageClock');
+  if(clock)clock.textContent=secondsLeft();
 }
 
 /* ---------- YÖNETİCİ ---------- */
@@ -4485,6 +4482,7 @@ let questions=[],players=[],hostStarted=false,playersUnsub=null,playersSession=n
 
 window.startQuizAdmin=function(){
   if(hostStarted||!fb())return;hostStarted=true;
+  syncClock().catch(e=>console.warn('Saat ayarlanamadı',e));
   const fail=e=>{hostStarted=false;hostError='Okunamadı. Firestore kurallarını kontrol edin.';console.warn(e);renderHost();};
   fb().onSnapshot(col('quizQuestions'),snap=>{questions=[];snap.forEach(d=>questions.push({id:d.id,...d.data()}));questions.sort((a,b)=>a.createdAt-b.createdAt);renderHost();},fail);
   renderHost();
@@ -4518,8 +4516,11 @@ window.quizNext=()=>run(async()=>{
   // Doğru cevap, süre bitene kadar müşteriye açık belgeye yazılmaz.
   await writeTimed(ref('settings','quiz'),{state:'question',sessionId:quiz.sessionId,index,questionId:q.id,text:q.text,options:q.options,duration:q.duration,total:questions.length},'startedAt');
 });
+const syncClock=()=>writeTimed(ref('settings','clock'),{},'at');
 window.quizEvaluate=()=>run(async()=>{
   if(quiz.state!=='question')return;
+  await syncClock();
+  if(!toMs(quiz.startedAt)||now()<toMs(quiz.startedAt)+quiz.duration*1000+2000)return; // süre henüz dolmadı
   const q=questions.find(x=>x.id===quiz.questionId);
   if(!q)throw new Error('Yayındaki soru bulunamadı.');
   const get=fb().getDocs;
@@ -4542,13 +4543,13 @@ window.quizClose=()=>{if(confirm('Etkinlik kapatılsın mı?'))run(()=>setQuiz({
 window.quizAddQuestion=()=>run(async()=>{
   const text=$('qText').value.trim();
   const all=[0,1,2,3].map(i=>$('qOpt'+i).value.trim());
-  const picked=Number($('qCorrect').value),duration=Number($('qDuration').value);
+  const picked=$('qCorrect').value===''?-1:Number($('qCorrect').value),duration=Number($('qDuration').value);
   const options=all.filter(Boolean);
   if(!text||options.length<2||!all[picked])throw new Error('Soruyu, en az iki şıkkı ve doğru şıkkı doldurun.');
   if(!(duration>=5&&duration<=600))throw new Error('Süre 5 ile 600 saniye arasında olmalı.');
   const correct=all.slice(0,picked).filter(Boolean).length;
   await fb().setDoc(ref('quizQuestions',newId()),{text,options,correct,duration,createdAt:Date.now()});
-  ['qText','qOpt0','qOpt1','qOpt2','qOpt3'].forEach(i=>$(i).value='');
+  ['qText','qOpt0','qOpt1','qOpt2','qOpt3','qCorrect'].forEach(i=>$(i).value='');
 });
 window.quizDeleteQuestion=id=>{if(confirm('Soru silinsin mi?'))run(()=>fb().deleteDoc(ref('quizQuestions',id)));};
 
@@ -4578,7 +4579,7 @@ setInterval(()=>{
   renderPlayer();renderStage();
   const t=$('quizHostTime');if(t)t.textContent=secondsLeft();
   // Süre + 2 sn gecikme payı dolunca yönetici cihazı elemeyi yapar.
-  if(hostStarted&&!busy&&!hostError&&toMs(quiz.startedAt)&&now()>toMs(quiz.startedAt)+quiz.duration*1000+2000)quizEvaluate();
+  if(hostStarted&&!busy&&!hostError&&toMs(quiz.startedAt)&&now()>toMs(quiz.startedAt)+quiz.duration*1000+3000)quizEvaluate();
   else if(hostStarted&&secondsLeft()<=0&&t&&t.textContent==='0'&&!$('quizControls').querySelector('button[onclick="quizEvaluate()"]'))renderHost();
 },500);
 
