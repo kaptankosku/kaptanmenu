@@ -953,13 +953,17 @@ body.hide-order.hide-bill #tableAccountPanel{display:none!important}
 .quiz-error{color:#ff9b9b;font-size:12px;min-height:16px;margin:6px 0}
 .quiz-winner{font-size:20px;margin:8px 0;color:var(--brass);font-weight:700}
 .stage-head{display:flex;justify-content:space-between;align-items:center;gap:2vw;font-family:Georgia,serif;font-size:clamp(16px,2.2vw,34px);color:var(--brass)}
-.stage-grid{flex:1;min-height:0;min-width:0;display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));grid-template-rows:repeat(var(--r),minmax(0,1fr));gap:1vw}
-.stage-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4em;min-width:0;min-height:0;overflow:hidden;border-radius:1vw;border:2px solid var(--brass);background:var(--deck);font-size:min(calc(13vw / var(--c)),calc(17vh / var(--r)),4.5vw)}
-.stage-card b{max-width:92%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.stage-card.done{background:#3b3a2a}
-.stage-card.out{border-color:transparent;background:#1a1f2b}
-.stage-card.out b{opacity:.4;text-decoration:line-through}
-#quizStage .stage-card .quiz-tag{font-size:.55em}
+.stage-list{flex:1;min-height:0;min-width:0;list-style:none;margin:0 auto;padding:0;width:100%;display:grid;grid-auto-flow:column;grid-template-columns:repeat(var(--c),minmax(0,1fr));grid-template-rows:repeat(var(--r),minmax(0,1fr));column-gap:2.5vw;row-gap:.6vh;font-size:min(calc(32vh / var(--r)),calc(7vw / var(--c)),2.8vw)}
+.stage-list li{display:flex;align-items:center;gap:.8em;min-width:0;min-height:0;padding:0 .8em;border-radius:.5em;background:var(--deck);border-left:.25em solid var(--brass)}
+.stage-list i{font-style:normal;color:var(--brass);min-width:1.6em;font-variant-numeric:tabular-nums}
+.stage-list b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stage-list li.done{background:#23405a}
+.stage-list li.out{background:rgba(26,31,43,.7);border-left-color:var(--no)}
+.stage-list li.out b,.stage-list li.out i{opacity:.4}
+#quizStage .stage-list .quiz-tag{font-size:.62em}
+.stage-trophy{font-size:18vh;line-height:1}
+.stage-winners{display:flex;flex-wrap:wrap;justify-content:center;gap:0 4vw}
+.stage-winners h1{font-family:Georgia,serif;color:var(--brass);font-size:min(9vw,14vh);margin:1vh 0}
 .stage-center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:2vw}
 .stage-lobby{flex:1;min-height:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2vw}
 .stage-qr{width:min(22vw,45vh);background:#fff;padding:12px;border-radius:18px}
@@ -4370,7 +4374,9 @@ function playerView(){
   if(s==='off')return msg('Şu an etkinlik yok','Etkinlik başladığında buradan katılabilirsiniz.');
   if(s==='finished'){
     const w=quiz.winners||[];
-    return msg('Yarışma bitti',w.length?'Sona kalanlar:':'Bu yarışmada sona kalan olmadı.','🏆')+w.map(n=>`<div class="quiz-winner">🏆 ${esc(n)}</div>`).join('');
+    if(me&&me.status==='active'&&w.length===1&&(!quiz.winnerId||quiz.winnerId===me.id))return msg('Kazandınız!','Tebrikler, '+esc(me.name)+'.','🏆');
+    const mine=me&&me.status==='out'&&me.lastRound===quiz.index&&quiz.options?`<p>Sizin cevabınız: <b>${answered[quiz.index]===undefined?'ulaşmadı':esc(quiz.options[answered[quiz.index]])}</b><br>Doğru cevap: <b>${esc(quiz.options[quiz.correct])}</b></p>`:'';
+    return msg('Yarışma bitti',w.length?'Sona kalanlar:':'Bu yarışmada sona kalan olmadı.','🏆')+w.map(n=>`<div class="quiz-winner">${esc(n)}</div>`).join('')+mine;
   }
   if(!me){
     if(s!=='lobby')return msg('Yarışma başladı','Katılım kapandı. Bir sonraki etkinlikte görüşelim.');
@@ -4380,7 +4386,7 @@ function playerView(){
   if(s==='lobby')return msg('Katıldınız, '+esc(me.name),'İlk soruyu bekleyin. Bu ekranı kapatmayın.');
   if(s==='reveal'){
     if(me.lastRound!==quiz.index)return msg('Süre doldu','Sonuç bekleniyor…');
-    return msg('Doğru cevap!','Sıradaki soruyu bekleyin.','✅');
+    return quiz.nobody?msg('Kimse bilemedi','Herkes devam ediyor. Sıradaki soruyu bekleyin.'):msg('Doğru cevap!','Sıradaki soruyu bekleyin.','✅');
   }
   const left=secondsLeft(),mine=answered[quiz.index];
   return `<div class="quiz-time" id="quizTime">${left}</div><div class="quiz-track"><i id="quizBar" style="width:100%"></i></div><h2>${esc(quiz.text)}</h2>`+
@@ -4443,12 +4449,12 @@ function stageHtml(){
   const s=quiz.state,alive=players.filter(p=>p.status==='active').length;
   const running=s==='question'||s==='reveal';
   const btn=(label,fn,kind='primary')=>`<button class="btn ${kind}" ${busy?'disabled':''} onclick="${fn}()">${label}</button>`;
-  // Kişi sayısına göre yatay ekranı dolduran ızgara.
-  const n=Math.max(1,players.length),cols=Math.max(2,Math.ceil(Math.sqrt(n*1.4))),rows=Math.max(2,Math.ceil(n/cols));
-  const cards=players.map(p=>{
-    const [c,t]=p.status==='out'?['out','Elendi']:s==='question'&&answers[p.id]!==undefined?['done','Cevapladı']:s==='lobby'?['','Hazır']:s==='finished'?['','Kazandı']:['','Yarışıyor'];
-    return `<div class="stage-card ${c}"><b>${esc(p.name)}</b><span class="quiz-tag ${c}">${t}</span></div>`;}).join('');
-  const grid=`<div class="stage-grid" style="--c:${cols};--r:${rows}">${cards}</div>`;
+  // Kişi sayısına göre sütun sayısı; liste yukarıdan aşağı dolar, kaydırma gerekmez.
+  const n=Math.max(1,players.length),cols=n<=8?1:n<=20?2:n<=39?3:Math.ceil(n/13),rows=Math.max(6,Math.ceil(n/cols));
+  const items=players.map((p,i)=>{
+    const [c,t]=p.status==='out'?['out','Elendi']:s==='question'&&answers[p.id]!==undefined?['done','Cevapladı']:s==='lobby'?['','Hazır']:['','Yarışıyor'];
+    return `<li class="${c}"><i>${i+1}</i><b>${esc(p.name)}</b><span class="quiz-tag ${c}">${t}</span></li>`;}).join('');
+  const grid=`<ol class="stage-list" style="--c:${cols};--r:${rows}">${items}</ol>`;
   let body=grid,foot='',info='Canlı yarışma';
   if(s==='off'){
     body='<div class="stage-center"><h2>Etkinlik henüz başlamadı</h2></div>';foot=btn('Yayını başlat','quizOpenLobby');
@@ -4459,14 +4465,17 @@ function stageHtml(){
     foot=btn('İlk soruyu gönder','quizNext');
   }else if(running){
     info=`Soru ${quiz.index+1}/${questions.length||quiz.total}, ${alive} yarışmacı kaldı`;
+    if(s==='question')info+=`, ${players.filter(p=>p.status==='active'&&answers[p.id]!==undefined).length} cevapladı`;
     if(s==='reveal'){const more=quiz.index+1<questions.length;foot=(more?btn('Sıradaki soruyu gönder','quizNext'):'')+btn('Yarışmayı bitir','quizFinish',more?'secondary':'primary');}
     else if(secondsLeft()<=0)foot=btn('Süreyi değerlendir','quizEvaluate');
+    else if(allAnswered())foot=btn('Herkes cevapladı, sonucu göster','quizShowResult');
   }else{
     const w=quiz.winners||[];
-    info=w.length?'🏆 Sona kalanlar':'Bu turda sona kalan olmadı';
+    info='Yarışma bitti';
+    body=`<div class="stage-center"><div class="stage-trophy">🏆</div><p>${w.length===1?'Kazanan':w.length?'Kazananlar':'Sona kalan olmadı'}</p><div class="stage-winners">${w.map(x=>`<h1>${esc(x)}</h1>`).join('')}</div></div>`;
     foot=btn('Yeni yayın başlat','quizOpenLobby');
   }
-  const clock=s==='question'?'<span class="stage-clock" id="stageClock"></span>':s==='reveal'?'<span>Süre doldu</span>':'<span></span>';
+  const clock=s==='question'?'<span class="stage-clock" id="stageClock"></span>':s==='reveal'?`<span>${quiz.nobody?'Kimse bilemedi, herkes devam':'Tur sonucu'}</span>`:'<span></span>';
   return `<div class="stage-head"><span>⚓ Kaptan Köşkü</span>${clock}<span>${info}</span></div>${body}<div class="quiz-error">${esc(hostError)}</div><div class="stage-foot">${foot}<button class="btn secondary" onclick="closeStage()">Dev ekranı kapat</button></div>`;
 }
 function renderStage(){
@@ -4517,24 +4526,32 @@ window.quizNext=()=>run(async()=>{
   await writeTimed(ref('settings','quiz'),{state:'question',sessionId:quiz.sessionId,index,questionId:q.id,text:q.text,options:q.options,duration:q.duration,total:questions.length},'startedAt');
 });
 const syncClock=()=>writeTimed(ref('settings','clock'),{},'at');
-window.quizEvaluate=()=>run(async()=>{
+window.quizEvaluate=(early)=>run(async()=>{
   if(quiz.state!=='question')return;
   await syncClock();
-  if(!toMs(quiz.startedAt)||now()<toMs(quiz.startedAt)+quiz.duration*1000+2000)return; // süre henüz dolmadı
+  const timeUp=toMs(quiz.startedAt)&&now()>=toMs(quiz.startedAt)+quiz.duration*1000+2000;
+  if(!timeUp&&early!==true)return; // süre henüz dolmadı
   const q=questions.find(x=>x.id===quiz.questionId);
   if(!q)throw new Error('Yayındaki soru bulunamadı.');
   const get=fb().getDocs;
   const [ans,list]=await Promise.all([get(bySession('quizAnswers','key',quiz.sessionId+'_'+quiz.index)),get(bySession('quizPlayers','sessionId',quiz.sessionId))]);
   const choices={};ans.forEach(d=>choices[d.data().playerId]=d.data().choice);
   const alive=[];list.forEach(d=>{if(d.data().status==='active')alive.push({id:d.id,...d.data()});});
+  if(!timeUp&&!alive.every(p=>choices[p.id]!==undefined))throw new Error('Henüz herkes cevaplamadı.');
+  if(quiz.state!=='question'||quiz.questionId!==q.id)return;
+  const right=alive.filter(p=>choices[p.id]===q.correct);
+  const nobody=!right.length; // kimse bilemezse kimse elenmez
   for(let i=0;i<alive.length;i+=400){
     const batch=fb().writeBatch(fb().db);
-    alive.slice(i,i+400).forEach(p=>batch.set(ref('quizPlayers',p.id),{status:choices[p.id]===q.correct?'active':'out',lastRound:quiz.index},{merge:true}));
+    alive.slice(i,i+400).forEach(p=>batch.set(ref('quizPlayers',p.id),{status:nobody||choices[p.id]===q.correct?'active':'out',lastRound:quiz.index},{merge:true}));
     await batch.commit();
   }
   if(quiz.state!=='question'||quiz.questionId!==q.id)return;
-  await setQuiz({...quiz,state:'reveal',correct:q.correct});
+  if(right.length===1)await setQuiz({...quiz,state:'finished',correct:q.correct,winners:[right[0].name],winnerId:right[0].id});
+  else await setQuiz({...quiz,state:'reveal',correct:q.correct,nobody});
 });
+window.quizShowResult=()=>quizEvaluate(true);
+const allAnswered=()=>{const a=players.filter(p=>p.status==='active');return a.length>0&&a.every(p=>answers[p.id]!==undefined);};
 window.quizFinish=()=>run(async()=>{
   await setQuiz({state:'finished',sessionId:quiz.sessionId,index:quiz.index,winners:players.filter(p=>p.status==='active').map(p=>p.name)});
 });
@@ -4562,16 +4579,16 @@ function renderHost(){
   const alive=players.filter(p=>p.status==='active').length;
   let status='Etkinlik kapalı.',buttons=b('Yayını başlat','quizOpenLobby');
   if(s==='lobby'){status='Katılım açık. Herkes katılınca ilk soruyu gönderin.';buttons=b('İlk soruyu gönder','quizNext');}
-  if(s==='question'){status=`Soru ${quiz.index+1}: ${esc(quiz.text)}<br>Kalan süre: <b id="quizHostTime">${secondsLeft()}</b> sn`;buttons=secondsLeft()<=0?b('Süreyi değerlendir','quizEvaluate'):'';}
-  if(s==='reveal'){status=`Süre bitti. Doğru cevap: <b>${esc(quiz.options[quiz.correct])}</b>`;buttons=(quiz.index+1<questions.length?b('Sıradaki soruyu gönder','quizNext'):'')+b('Yarışmayı bitir','quizFinish',quiz.index+1<questions.length?'secondary':'primary');}
-  if(s==='finished'){status='Yarışma bitti.';buttons=b('Yeni yayın başlat','quizOpenLobby');}
+  if(s==='question'){status=`Soru ${quiz.index+1}: ${esc(quiz.text)}<br>Kalan süre: <b id="quizHostTime">${secondsLeft()}</b> sn`;buttons=secondsLeft()<=0?b('Süreyi değerlendir','quizEvaluate'):allAnswered()?b('Herkes cevapladı, sonucu göster','quizShowResult'):'';}
+  if(s==='reveal'){status=`${quiz.nobody?'Kimse bilemedi, herkes devam ediyor. ':''}Doğru cevap: <b>${esc(quiz.options[quiz.correct])}</b>`;buttons=(quiz.index+1<questions.length?b('Sıradaki soruyu gönder','quizNext'):'')+b('Yarışmayı bitir','quizFinish',quiz.index+1<questions.length?'secondary':'primary');}
+  if(s==='finished'){status='Yarışma bitti. '+(quiz.winners?.length?'Kazanan: <b>'+esc(quiz.winners.join(', '))+'</b>':'');buttons=b('Yeni yayın başlat','quizOpenLobby');}
   if(live||s==='finished')buttons+=b('Etkinliği kapat','quizClose','secondary');
   box.innerHTML=`<p>${status}</p><div class="admin-actions">${buttons}</div><div class="quiz-error">${esc(hostError)}</div>`;
   $('quizPlayerList').innerHTML=s==='off'?'<p class="feature-muted">Yayın başlayınca katılımcılar burada görünür.</p>':
     `<p class="feature-muted">${alive} yarışıyor, ${players.length-alive} elendi</p>`+players.map(p=>`<div class="quiz-row"><span>${esc(p.name)}</span><span class="quiz-tag ${p.status==='out'?'out':''}">${p.status==='out'?'Elendi':'Yarışıyor'}</span></div>`).join('');
   const locked=live?'disabled':'';
   $('quizQuestionList').innerHTML=questions.map((q,i)=>`<div class="quiz-row"><span>${i+1}. ${esc(q.text)}<br><small class="feature-muted">Doğru: ${esc(q.options[q.correct])}, ${q.duration} sn</small></span><button class="btn secondary" style="width:auto" ${locked} onclick="quizDeleteQuestion('${esc(q.id)}')">Sil</button></div>`).join('')||'<p class="feature-muted">Henüz soru yok.</p>';
-  $('quizAddBtn').disabled=live||busy;
+  $('quizAddBtn').disabled=busy;
 }
 
 setInterval(()=>{
