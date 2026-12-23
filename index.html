@@ -2524,7 +2524,7 @@ let currentStaffUsername = null;
 let loginSource = null;
 function applyStaffPermissions(){
   const role=currentStaffRole||'kitchen';
-  const allowed=role==='admin'?['products','categories','design','push','musicmenu','orders','waiter','kitchen','tables','campaigns','reports','calendar','social','announcement','settings']:
+  const allowed=role==='admin'?['products','categories','design','push','musicmenu','orders','waiter','kitchen','tables','campaigns','reports','calendar','social','announcement','settings','quiz','features']:
     role==='waiter'?['orders','waiter','tables']:['kitchen'];
   document.querySelectorAll('.admin-tab').forEach(t=>{t.style.display=allowed.includes(t.dataset.tab)?'':'none';});
   if(!allowed.includes(currentTab)) switchTab(allowed[0]);
